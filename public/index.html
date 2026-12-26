@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>AdVira AI — создание рекламных видео</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:#291e21;font:15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}header,main{max-width:920px;margin:auto;padding:20px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}header{border-bottom:1px solid #ded9ce}b{font: bold italic 28px Georgia;letter-spacing:-1.6px}small{color:#665b58;font-size:12px}main{display:grid;grid-template-columns:1fr 1.15fr;gap:38px}#stage{display:grid;place-items:center;position:relative;background:#e8e4da;border-radius:22px;padding:16px;align-self:start}canvas{display:block;width:auto;height:min(64vh,560px);max-width:100%;object-fit:contain;border-radius:10px}#play{position:absolute;bottom:24px;right:24px;border-radius:50%;width:40px;height:40px;background:#23171bc9;color:white;padding:0}h1{font-size:30px;letter-spacing:-1.4px;margin:6px 0 20px}button,input,textarea,select,a{font:inherit;color:inherit;border:1px solid #dcd7d0;background:#fffefa;border-radius:12px;min-width:0;width:100%;padding:13px;font-size:16px}button,a{cursor:pointer;font-size:14px;font-weight:600;text-align:center;text-decoration:none}button.on{color:#762139;border-color:#913349;background:#fae8e9}textarea{resize:vertical;height:82px;line-height:1.35}label{display:block;margin:14px 0 6px;font-weight:600;font-size:13px}.line>*{flex:1;min-width:0}#record,#save{background:#751b38;color:white;padding:16px;border:0;margin-top:16px;display:block}#save{background:#235247}p,details{font-size:13px;line-height:1.5;color:#695a59}details a{display:block;margin-top:10px}button:disabled{opacity:.55}[hidden]{display:none!important}fieldset{border:0;padding:0;margin:0;min-width:0}section{min-width:0}#share{margin-top:8px}#clearPrompt{padding:0;width:auto;border:none;color:#812644;background:none;font-size:12px}#cap{display:flex;align-items:center;justify-content:space-between}
+@media(max-width:700px){header{padding:12px 18px}main{display:block;padding:12px 16px}canvas{height:clamp(240px,36svh,380px)}#stage{padding:10px;background:#e9e3da}h1{font-size:23px;margin:14px 0 12px}#play{bottom:12px;right:12px}label{margin-top:11px}}
+#shots{display:grid;gap:5px}#shots button{text-align:left;padding:9px 10px;font-size:12px;line-height:1.45;overflow-wrap:anywhere}#bar{display:flex;align-items:center;width:100%;margin-top:12px;gap:8px}#seek{accent-color:#751b38;flex:1;padding:0}#clock{min-width:42px;font-variant-numeric:tabular-nums}#stage #play{bottom:52px}#issues{color:#972b24;overflow-wrap:anywhere}textarea{height:114px}#stage{grid-template-columns:minmax(0,1fr);justify-items:center}#stage canvas{max-width:100%}#status:empty,#issues:empty{display:none}
+.dim{display:flex;align-items:center;gap:9px;margin:12px 0 0;padding:9px 12px;background:#eee9df;border-radius:10px}.dim input{width:19px;height:19px;margin:0;accent-color:#751b38}
+#camera{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}#camera button{width:auto;padding:7px 10px;font-size:12px;border-radius:20px}
+#modes button{font-size:13px;padding:12px 3px}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#slots label{position:relative;cursor:pointer;background:#eee7dd;border:1px dashed #bbaca4;border-radius:12px;text-align:center;overflow:hidden;padding:7px 0;font-size:12px}
+#slots label:focus-within{outline:2px solid #751b38}
+#slots input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+#slots span{height:74px;display:grid;place-items:center;font-size:26px;color:#8e4053}
+#slots img{height:74px;width:100%;object-fit:contain}
+#slots label.ready{border:1px solid #875a56;background:#fff}
+#views p{margin:8px 0}#angles{display:flex;gap:6px;flex-wrap:wrap}
+#angles button{width:auto;font-size:12px;padding:7px 9px;border-radius:20px}
+#stage canvas{height:auto;max-height:60svh;max-width:100%;width:auto}
+@media(max-width:700px){#stage canvas{max-height:36svh}}
+#audioPanel{padding:14px;background:#eee9e0;border-radius:16px;margin-top:16px}#audioPanel label{margin:0 0 7px}#audioPanel p{margin:8px 0}#audioPanel button{padding:11px 4px;font-size:13px}#audioPanel #listen{background:#412733;color:white;border:0}#audioPanel #volume{padding:0;accent-color:#751b38;flex:2}#audioPanel .level{margin-top:13px}#audioPanel .level label{margin:0;font-size:12px;flex:none}#level{font-size:12px;flex:none;min-width:36px;text-align:right}
+
+#writer{margin:0 0 16px;padding:15px;border-radius:17px;background:#efe6e0}
+#writer label{margin:0 0 8px;font-size:16px;font-weight:650}
+#writer p{margin:8px 0;font-size:13px;line-height:1.45}
+#writer #idea{height:82px}
+#writer #draft{height:245px}
+#writer button{padding:12px 6px}
+#writer .primary{background:#762139;color:white;border:0}
+#writer .line{margin-top:7px;gap:6px}
+#writer #notice:empty{display:none}
+#routePanel{margin:10px 0;padding:12px;background:#fffaf5;border:1px solid #dccfc8;border-radius:12px}
+#routePanel summary{font-size:15px;font-weight:600;cursor:pointer;color:#762139}
+#routePanel select{margin-bottom:10px}
+#routePanel #makePath{background:#412733;color:white}
+#fxButtons{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#fxButtons button{width:auto;padding:10px 12px;font-size:13px;border-radius:20px}
+#fxButtons button[aria-pressed=true]{background:#762139;color:#fff;border-color:#762139}
+#fxPanel{padding:12px 14px;background:#efe6e0;border-radius:16px;margin:14px 0}
+#fxPanel small{display:block;line-height:1.45}
+</style><link rel="stylesheet" href="plans.css">
+<header><b>AdVira <span style="color:#9e3852">AI</span></b><small>●　2D / 3D-студия на устройстве</small></header>
+<main><div id="stage"><canvas id="screen" width="540" height="960"></canvas><button id="play" aria-label="Пауза или воспроизведение">Ⅱ</button><div id="bar"><input id="seek" aria-label="Перемотка" type="range" min="0" max="6" step=".01"><small id="clock"></small></div></div>
+<section><h1>Рекламный ролик</h1>
+<div id="billing">
+<button id="account" aria-expanded="false"><strong id="balance">Проверяем подписку…</strong><span>Тарифы</span></button>
+<form id="enterSite"><label>Логин<input id="uname" required minlength="4" maxlength="48" autocomplete="username" placeholder="Латинские буквы и цифры"></label>
+<label>Пароль<input id="upass" type="password" autocomplete="current-password" required minlength="10" maxlength="128" placeholder="От 10 символов"></label>
+<button class="accent" value="login">Войти</button> <button value="register">Регистрация</button><p>Сохрани логин и пароль. Восстановление по почте недоступно.</p></form>
+<button id="exitUser" hidden></button><p id="feedback" role="status"></p>
+<div id="plans" hidden>
+<h2>Подписка на 30 дней</h2>
+<p>Пробный режим включает 3 загрузки фото до Full HD. Создание ролика из текста тоже занимает одну попытку. Повторный экспорт текущего фото бесплатный. Для четырёх ракурсов нужен Pro или Max.</p>
+<div id="tiers"></div>
+<p id="planStatus"></p><button id="refresh">Обновить статус</button>
+<form id="payment">
+<p><b>Тестовый запуск.</b> База Render действует 30 дней с запуска. Перед переводом уточни у владельца, продлено ли хранение на весь срок подписки.</p><div class="pay">Переведи <span id="sum"></span> TMT на номер
+<strong>+993 63 87 42 24</strong><button type="button" id="copyNum">Скопировать номер</button></div>
+<p>Перевод выполняется вручную. Сверь номер перед оплатой. Доступ откроется после проверки. Автосписаний нет.</p>
+<label for="payer">Имя плательщика</label><input id="payer" name="name" required autocomplete="name" maxlength="64">
+<label for="contact">Телефон плательщика</label><input id="contact" name="phone" type="tel" placeholder="+993" autocomplete="tel" maxlength="22" required>
+<label for="proof">Фото или скриншот оплаты</label><input id="proof" type="file" accept="image/*" required>
+<p>Оставь видимыми дату, сумму и номер получателя. Скрой баланс, коды и другие личные данные. Имя, телефон и чек получит администратор. Чек удаляется после решения.</p>
+<button class="accent" id="sendCheck">Отправить на проверку</button>
+</form>
+</div>
+<button id="adminToggle" hidden>Админ-панель</button>
+<div id="moderation" hidden><h2>Заявки на оплату</h2>
+<form id="login"><label for="pin">Пароль администратора</label><input id="pin" type="password" required autocomplete="current-password"><button>Войти</button></form>
+<div id="adminArea" hidden><p>Сверь поступление денег на телефоне. После решения чек удалится.</p>
+<div class="line"><button id="reloadList">Обновить</button><button id="logout">Выйти</button></div>
+<div id="requests"></div><div class="line"><button id="prevPage">Назад</button><button id="nextPage">Далее</button></div></div></div>
+</div>
+<fieldset id="editor"><div id="writer">
+<label for="idea">Из идеи в промпт</label>
+<textarea id="idea" maxlength="400" placeholder="Сумка на однотонном бежевом фоне. Сначала влево, потом вправо, в конце по центру. 15 секунд"></textarea>
+<p>Опиши товар и фон. Задай порядок словами «сначала», «затем», «в конце». Сценарий 2D создаётся на устройстве по ключевым словам. Фото понадобится только для предпросмотра товара.</p>
+<details id="routePanel"><summary>Движение от края до края</summary>
+<p>Выбери две точки. Фото целиком останется в кадре.</p><div><label for="pathStart">Откуда</label><select id="pathStart"><option value="верхний левый угол">Верхний левый угол</option><option value="верхний край">Верхний край</option><option value="верхний правый угол">Верхний правый угол</option><option value="левый край">Левый край</option><option value="центр">Центр</option><option value="правый край" selected>Правый край</option><option value="нижний левый угол">Нижний левый угол</option><option value="нижний край">Нижний край</option><option value="нижний правый угол">Нижний правый угол</option></select></div><div><label for="pathEnd">Куда</label><select id="pathEnd"><option value="верхний левый угол">Верхний левый угол</option><option value="верхний край">Верхний край</option><option value="верхний правый угол">Верхний правый угол</option><option value="левый край" selected>Левый край</option><option value="центр">Центр</option><option value="правый край">Правый край</option><option value="нижний левый угол">Нижний левый угол</option><option value="нижний край">Нижний край</option><option value="нижний правый угол">Нижний правый угол</option></select></div><button type="button" id="makePath">Добавить маршрут и создать промпт</button></details>
+<button type="button" id="flightDemo">Пример · Падение, невесомость и прыжок</button>
+<button type="button" style="margin-top:8px" class="primary" id="compose">Создать промпт</button>
+<div id="result" hidden><p><label for="draft">Твой промпт</label></p>
+<textarea id="draft" maxlength="6000"></textarea>
+<div class="line"><button type="button" id="variant">Ещё вариант</button><button type="button" id="copyDraft">Копировать</button></div>
+<div class="line"><button type="button" class="primary" id="applyDraft">Применить к фото и заменить описание</button></div></div>
+<p role="status" id="notice"></p></div><div class="line" id="modes"><button class="on" id="txt">Из текста</button><button id="img">Фото + текст</button><button id="four">4 ракурса</button></div>
+<label for="cinema">Киносцена · 2D и 3D</label>
+<select id="cinema"><option value="auto">По промпту</option><option value="ring">Световое кольцо · ночная студия</option><option value="glass">Осколки · пролёт камеры</option><option value="off">Обычная сцена</option></select>
+<p>Напиши «световое кольцо» или «осколки» либо выбери сцену выше. Для 2D загрузи прозрачный PNG. Для обзора со всех сторон выбери 4 ракурса или введи «3D духи», «3D крем», «3D банка напитка». Одно фото в 3D слегка поворачивается.</p>
+<div id="views" hidden><div id="slots"></div>
+<small id="count" aria-live="polite"></small>
+<p>Сними товар с четырёх сторон в одном масштабе. Для одежды, обуви и аксессуаров подойдут PNG без фона.</p>
+<label for="shape">Как показать товар</label><select id="shape"><option value="soft">Плавная смена фото</option><option value="box">3D-упаковка · четыре грани</option></select>
+<p id="shapeHint"></p></div>
+<label class="dim"><input type="checkbox" checked id="depth">Объёмная модель · 3D</label><label class="dim" id="continuousLabel" hidden><input type="checkbox" checked id="continuous">Непрерывный 2D-ролик (без склеек)</label>
+<label id="upload" hidden>Фото товара (PNG без фона — для 2D)<input type="file" id="file" accept="image/*"></label>
+<div id="cap"><label for="prompt">Описание сцены</label><button id="clearPrompt">Очистить</button></div>
+<details id="fxHelp"><summary>Спецэффекты по времени</summary>
+<p>Укажи эффект в нужном интервале. Доступны осколки, ударная волна, световой луч, звёздная пыль и электрический разряд. Их можно сочетать.</p>
+<p>0–3 с. Падение сверху.<br>3–5 с. Ударная волна и осколки.<br>5–8 с. Невесомость, звёздная пыль.<br>8–11 с. Макро логотипа, световой луч.<br>11–15 с. Отдаление без эффектов.</p>
+</details><textarea id="prompt" maxlength="6000" placeholder="Духи [фон: изумрудный мрамор, золотой свет справа, зеркальный пол]. Затем [фон: молочный шёлк, мягкий свет слева]."></textarea><p>Для 2D-рекламы добавь фото, напиши «2D» и интервалы 0–3 сек., 3–6 сек. и т. д. Точки анимации соединяются плавно в одном ролике. Запрет вращения, фон и движения камеры учитываются.</p><div id="editorialControls" hidden><label class="dim"><input type="checkbox" id="oneBackdrop">Один фон на весь ролик</label><label>Точка макро на фото</label><div id="focusPanel" hidden><p>Коснись логотипа или другой детали для приближения.</p><canvas id="focusMap" aria-label="Точка приближения на товаре" style="height:auto;max-width:100%;width:auto;margin:10px auto;background:#eee9e0;cursor:crosshair;box-shadow:none"></canvas></div><div class="line"><label>По горизонтали <input id="focusX" type="range" min="0" max="100" value="50"></label><label>По вертикали <input id="focusY" type="range" min="0" max="100" value="57"></label></div><p id="editorialInfo"></p></div><p>Опиши фон в каждой сцене в формате <b>[фон: цвет, материал, свет]</b>. Для смены фона начни новую сцену словом «затем».</p><div id="angleTools" hidden><label>Ракурс и анимация</label><div id="angles"></div></div><label><strong id="current"></strong> · Камера</label><div id="camera" aria-label="Движение камеры"></div>
+<div id="fxPanel"><strong id="fxHeading">Спецэффекты</strong>
+<div id="fxButtons" role="group" aria-labelledby="fxHeading"></div>
+<small id="fxNote" role="status">Выбери сцену в тексте. Нажми на эффект, чтобы добавить или убрать его.</small></div>
+<div class="line"><div><label for="title">Бренд</label><input id="title" placeholder="Из промпта" maxlength="26"></div><div><label for="cta">Подпись</label><input id="cta" placeholder="Из промпта" maxlength="40"></div></div>
+<div class="line"><div><label for="ratio">Кадр</label><select id="ratio"><option>9:16</option><option>1:1</option><option>16:9</option></select></div><div><label for="length">Длина</label><select id="length"><option value="5">5 с</option><option value="6" selected>6 с</option><option value="7">7 с</option><option value="8">8 с</option><option value="9">9 с</option><option value="10">10 с</option><option value="11">11 с</option><option value="12">12 с</option><option value="13">13 с</option><option value="14">14 с</option><option value="15">15 с</option><option value="16">16 с</option><option value="17">17 с</option><option value="18">18 с</option><option value="19">19 с</option><option value="20">20 с</option><option value="21">21 с</option><option value="22">22 с</option><option value="23">23 с</option><option value="24">24 с</option><option value="25">25 с</option><option value="26">26 с</option><option value="27">27 с</option><option value="28">28 с</option><option value="29">29 с</option><option value="30">30 с</option></select></div></div><label for="quality">Качество видео</label><select id="quality"><option value="4">4K · 2160p · 60 кадров/с (покадрово)</option><option value="2" selected>Full HD · 1080p · до 30 кадров/с</option><option value="1">Экономный · 540p · до 20 кадров/с</option></select><div id="audioPanel">
+<label for="music">Музыка к ролику</label>
+<select id="music"><option value="auto">Авто · по промпту</option><option value="sale">Продающая</option><option value="luxe">Люксовая</option><option value="fashion">Модный показ</option><option value="editorial">Quiet Luxury · электронная, бас и пиано</option><option value="sport">Спортивная</option><option value="chill">Спокойная</option><option value="drama">Кинематографичная</option><option value="off">Без музыки</option></select>
+<p id="musicInfo"></p><div class="line"><button type="button" id="listen">▶ Слушать</button><button type="button" id="remix">Другой вариант</button></div>
+<div class="line level"><label for="volume">Громкость</label><input id="volume" type="range" min="1" max="100" value="75"><output id="level" for="volume">75%</output></div>
+</div><label>Сцены / точки анимации · один видеофайл</label><div id="shots"></div><p id="issues"></p></fieldset>
+<button id="record">Создать видео ↓</button><button id="cancelRender" hidden>Отменить экспорт</button><p id="status" role="status"></p><a id="save" hidden>Скачать видео</a><button id="share" hidden>Поделиться</button>
+<details><summary>Что понимает модель?</summary><p>В режиме «4 ракурса» можно задать «вид спереди», «правый бок», «вид сзади», «левый бок», «поворот на 360°», «блик», «плавный разгон» и «макро». Пустые ракурсы нужно заполнить до записи. Фон собирается из описания. Сочетай мрамор, шёлк, стекло, металл, арки, свет от окна, подиум и отражения. Для точных цветов можно задать [фон: градиент #28132a #edaa80]. Без новой команды фон сохраняется. Кнопки камеры меняют выбранную сцену. Для фото опиши товар словами.</p><p>Для объёмной сцены включи 3D или напиши «3D» в промпте. Команды «облёт на 360°», «поворот на 90°», «наклон на 25°», «вид спереди» и «вид сбоку» задают ракурс. Команда «2D» возвращает плоский режим. Явные команды имеют приоритет над переключателем.</p><p>Напиши «камера слева направо», «камера вверх», «камера вперёд» или «камера назад». Положение сохраняется до следующей команды. «Камера в центр» возвращает камеру к центру. Разделяй сцены словами «затем», «потом» или указывай интервалы 0–2 с, 2–6 с. Бренд и текст пиши в кавычках. Проверь список сцен, в ролик попадут только распознанные команды. Поля под промптом задают начальные надписи, команды в сценарии заменяют их.</p><p>Движение — въезд слева, справа, сверху, снизу, парение, поворот на 90°, исчезновение, появление, приближение, отдаление. Эффекты — искры, снег, дождь, лепестки, конфетти, пузыри, вспышка. Сброс — «без эффектов», «без текста».</p><p>Фон рисуется локально по ключевым словам с нейросетевым освещением. Произвольные фотографии локаций не создаются. Предметы рисует графический движок. Для другого товара добавь фото. Фото помещается на обе стороны объёмной карточки. Обратная сторона товара по фото не восстанавливается.</p>
+<p>Предметы — духи, крем, банка напитка. Цвет — бордовый, синий, зелёный, бежевый, чёрный, розовый. Свет — волны, лучи или ореол. Оригинальная музыка создаётся локально и добавляется при записи. 4K/60 зависит от устройства и кодека; при недоступности выбери Full HD.</p>
+<a id="sources" hidden href="source.zip" download>Скачать код и веса модели</a></details></section></main>
+<script src="weights.js"></script><script src="story.js"></script><script src="studio3d.js"></script><script src="scenery.js"></script><script src="views.js"></script><script src="music.js"></script><script src="editorial.js"></script><script src="mp4-muxer.js"></script><script src="export60.js"></script><script src="cinema.js"></script><script src="effects.js"></script><script src="motion.js"></script><script src="director.js"></script><script src="plans.js"></script></html>
