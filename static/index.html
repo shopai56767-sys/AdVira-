@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdVira — Видеостудия</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="data:,">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 2.8m0 3v.1"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5q0 2 2 2h12q2 0 2-2v-5"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
+<symbol id="stars" viewBox="0 0 24 24"><path d="M10 4Q10 12 2 13Q10 14 10 22Q11 14 19 13Q11 12 10 4ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+</svg>
+<header><div class="bar">
+<div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M0 30 15 2h8L8 30Zm13 0L26 6l13 24H29L25 21l-5 9Z" fill="#fa5922" stroke="none"/></svg>AdVira</div>
+<span class="divider"></span><span class="title">Видеостудия</span>
+<button id="guide"><svg><use href="#help"/></svg>Как это работает</button>
+</div></header>
+<main>
+<form id="settings">
+<div class="row"><h1>Новый ролик</h1><button type="button" id="reset" title="Вернуть пример"><svg><use href="#undo"/></svg>Сбросить</button></div>
+<fieldset>
+<legend>Фото товара</legend>
+<input type="file" hidden accept="image/jpeg,image/png,image/webp" id="file">
+<button type="button" id="pick">
+<img src="/static/bag.jpg" alt="" id="thumb"><span><strong id="filename">Загрузить фото</strong><small>JPG, PNG, WebP · до 12 МБ</small></span>
+<svg><use href="#upload"/></svg></button>
+</fieldset>
+<div><label for="prompt">Описание движения</label>
+<textarea id="prompt" maxlength="400" rows="3" placeholder="Например, камера движется слева направо, вокруг искры">Камера медленно приближается к сумке, по коже проходит мягкий блик.</textarea>
+<div class="hint" aria-live="polite"><svg><use href="#stars"/></svg><span id="plan">Приближение · Блик</span></div></div>
+<div class="pair">
+<label>Камера<select id="motion"><option value="auto">По описанию</option><option value="in">Приближение</option><option value="out">Отдаление</option><option value="pan">Панорама</option></select></label>
+<label>Эффект<select id="effect"><option value="auto">По описанию</option><option value="plain">Без эффектов</option><option value="light">Блик</option><option value="dust">Искры</option></select></label>
+</div>
+<fieldset><legend>Формат кадра</legend>
+<div class="choices formats">
+<label><input type="radio" name="ratio" value="9:16"><span><i style="width:9px;height:16px"></i>9:16</span></label>
+<label><input type="radio" name="ratio" value="4:5" checked><span><i style="width:12px;height:15px"></i>4:5</span></label>
+<label><input type="radio" name="ratio" value="1:1"><span><i style="width:14px;height:14px"></i>1:1</span></label>
+<label><input type="radio" name="ratio" value="16:9"><span><i style="width:16px;height:9px"></i>16:9</span></label>
+</div></fieldset>
+<fieldset><legend>Длительность</legend>
+<div class="choices">
+<label><input type="radio" name="seconds" value="6" checked><span>6 сек</span></label>
+<label><input type="radio" name="seconds" value="10"><span>10 сек</span></label>
+<label><input type="radio" name="seconds" value="15"><span>15 сек</span></label>
+</div></fieldset>
+<div><button id="create" type="submit"><svg><use href="#stars"/></svg><span>Создать видео</span></button>
+<p id="error" role="alert"></p></div>
+</form>
+<section>
+<div class="row previewTitle"><h2 id="status" aria-live="polite">Пример видео</h2><a href="/static/sample.mp4" download="AdVira.mp4" id="download"><svg><use href="#save"/></svg>Скачать MP4</a></div>
+<div class="canvas" id="stage">
+<video src="/static/sample.mp4" muted playsinline id="movie" preload="auto" aria-label="Рекламный ролик"></video>
+<img alt="Ваше фото" id="still" hidden>
+<div id="busy" hidden><b></b>Создаём видео…</div>
+</div>
+<div class="controls"><button id="toggle" aria-label="Воспроизвести"><svg><use href="#play"/></svg></button>
+<time id="position">0:00</time><input aria-label="Позиция в ролике" type="range" id="track" value="0" max="6" step=".01"><time id="total">0:06</time>
+<button aria-label="Во весь экран" id="full"><svg><use href="#expand"/></svg></button>
+</div>
+</section>
+</main>
+<dialog><h2>Как создать ролик</h2>
+<p>1. Загрузите фото или оставьте пример с сумкой. Расположите товар ближе к центру кадра с запасом по краям.</p>
+<p>2. Опишите одно движение. Попробуйте «отдаление камеры, золотые искры» или «панорама справа налево». Проверьте подсказку под текстом. Ручной выбор имеет приоритет.</p>
+<p>3. Выберите формат и длительность. Нажмите «Создать видео», затем «Скачать MP4». Скачайте ролик до изменения настроек.</p>
+<p>Фото передаётся на сервер для создания ролика. Скачайте результат до изменения настроек. Небольшая модель выбирает движение камеры. Эффекты подбираются по ключевым словам. Фон и предмет остаются частью фотографии. Звука нет.</p>
+<button id="close">Понятно</button></dialog>
+<script src="/static/app.js"></script>
+</body></html>
