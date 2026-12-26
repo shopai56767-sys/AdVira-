@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>AdVira · Проверка оплат</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/billing.css">
+</head>
+<body>
+<header><div class="bar"><a href="/" class="brand">AdVira</a><span class="divider"></span><span class="title">Оплаты</span><a class="quiet" style="margin-left:auto" href="/">В студию</a></div></header>
+<main class="admin">
+<div id="adminError" role="alert"></div>
+<div class="loginbox" id="login">
+<form class="plain" id="sign"><h1>Администратор</h1>
+<label>Пароль<input autocomplete="current-password" required name="pin" type="password" maxlength="128"></label>
+<button class="primary">Войти</button></form></div>
+<div id="desk" hidden>
+<div class="row"><h1>Заявки на подписку</h1><button id="quit" class="quiet">Выйти</button></div>
+<p class="subline">Сверьте сумму, время и отправителя с поступлением на телефон. Подтверждение открывает тариф на 30 дней. После решения чек удаляется.</p>
+<div class="tabtools" id="filter">
+<button class="secondary active" data-tab="pending">На проверке</button>
+<button class="secondary" data-tab="approved">Принятые</button>
+<button class="secondary" data-tab="rejected">Отклонённые</button>
+<button class="quiet" id="refresh">Обновить</button>
+</div>
+<div id="records" aria-live="polite"></div>
+<div class="tabtools"><button class="secondary" id="prev" hidden>Назад</button><button class="secondary" id="next" hidden>Ещё заявки</button></div>
+<details><summary>Сменить пароль</summary>
+<form class="plain" id="password">
+<label>Текущий пароль<input name="old" type="password" autocomplete="current-password" required></label>
+<label>Новый пароль, от 12 символов<input name="new" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+<button class="primary">Сохранить</button></form></details>
+</div>
+</main>
+<script src="/static/admin.js"></script></body></html>

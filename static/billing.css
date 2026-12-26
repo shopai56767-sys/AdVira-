@@ -1,0 +1,37 @@
+#account{margin-left:20px;background:#252524;color:white;padding:12px 16px;border-radius:10px;font-size:14px}
+#quota{font-size:14px;text-align:left;justify-content:space-between;padding:13px;border-radius:12px;background:#fff2ea;color:#9a330e;gap:10px;line-height:1.4}
+#quota span{font-weight:400}#quota strong{flex-shrink:0}
+#extras{border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;font-weight:600}
+#extras label{margin-top:14px}#extras small,.sheet small{font-size:13px;line-height:1.45;color:#64615e}
+#extras input{accent-color:var(--orange)}
+.sheet{width:min(94%,570px);max-width:100%;max-height:92dvh;overflow:auto;overscroll-behavior:contain;padding:24px;color:inherit}
+.sheet h2{font-size:22px}.x{height:32px;width:32px;background:#f3f3f1;border-radius:50%;font-size:20px}
+.sheet form,.plain{display:flex;flex-direction:column;align-items:stretch;padding:0;gap:14px;border:0;border-radius:0;overflow:visible}
+.sheet input,.plain input{font-size:16px;width:100%;margin-top:7px;border:1px solid #ddd;border-radius:10px;padding:12px;background:#fff}
+.sheet label,.plain label{font-size:14px}.primary,.secondary,.choicePlan{border-radius:10px;font-size:15px;min-height:45px;padding:10px 15px}
+.primary{background:var(--orange);color:white}.secondary{background:#f2f1ee}
+#packages{display:grid;gap:8px;margin:14px 0}.choicePlan{background:#fafaf8;border:1px solid #dededa;display:block;width:100%;text-align:left}
+.choicePlan.selected{background:#fff5ee;border-color:#ee652c}.choicePlan b{color:#a63d14}
+.choicePlan small{font-weight:400;margin-top:4px}
+.paybox{background:#f5f5f2;padding:14px;border-radius:12px;line-height:1.5}
+#destination{font-size:21px;font-weight:bold;letter-spacing:.2px}
+#note,#adminError,.errmsg{color:#af3006;line-height:1.5;margin:10px 0;font-size:14px}
+#note:empty,#adminError:empty{display:none}.subline{color:#5e5e58;font-size:14px;line-height:1.5}
+#profile{margin-top:12px}.quiet{color:#676761;font-weight:500;font-size:14px;text-decoration:underline}
+#accountPanel p{margin:10px 0}.tabtools{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.admin{width:min(94%,940px);margin:32px auto;display:block}
+.admin h1{font-size:28px}.admin article,.loginbox,.admin details{padding:22px;border:1px solid #dededb;border-radius:16px;background:white;margin:14px 0}
+.admin article{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.admin article div{min-width:0;overflow-wrap:anywhere}.admin article img{max-width:200px;max-height:270px;object-fit:contain;border-radius:8px}
+.admin p{line-height:1.55;margin:9px 0}.loginbox{max-width:400px;margin:70px auto}
+.admin details form{margin-top:16px;max-width:420px}
+#filter .active{background:#242422;color:#fff}.admin .primary,.admin .secondary{font-size:14px}
+#accountPanel input[type=file]{font-size:14px;padding:12px 6px}#sound{font-size:13px}
+@media(max-width:680px){#account{padding:10px 12px;margin-left:auto}#guide{font-size:0;gap:0;margin-left:auto;margin-right:0}#guide svg{width:22px;height:22px}.sheet{padding:17px}.admin article{flex-direction:column}.admin article img{max-width:100%}.admin .tabtools{gap:6px}.admin .secondary{padding:9px}.admin h1{font-size:21px}.admin article .tabtools{margin-bottom:0}#quota{font-size:13px}}
+#accountPanel[open]{margin:auto}
+.sheet .primary{margin-top:3px}
+.sheet .row{gap:8px}
+#accountPanel label input{display:block}
+#adminError{overflow-wrap:anywhere}
+#quota:disabled{opacity:.8}
+@media(max-height:860px) and (min-width:851px){main:not(.admin){margin:15px auto}#settings{gap:13px;padding:19px}}

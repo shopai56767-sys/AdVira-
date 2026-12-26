@@ -36,3 +36,14 @@ def probe():
     finally:
         call("remove",id=token)
     print("AdVira: database and receipt storage ready",flush=True)
+    # One isolated diagnostic row, never shown in the payment inbox.
+    account="0"*64
+    existing=call("get",id=account)
+    if not existing:
+        if not call("save",id=account,rev=0,data=payload,state="selftest",stamp=0)["ok"]:
+            raise RuntimeError("Storage write check failed")
+    if cipher().decrypt(call("get",id=account)["data"].encode())!=b"storage test":
+        raise RuntimeError("Storage read check failed")
+    if "items" not in call("list",state="pending",offset=0):
+        raise RuntimeError("Inbox unavailable")
+    print('AdVira: encrypted storage read/write and inbox verified',flush=True)

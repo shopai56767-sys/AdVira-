@@ -6,7 +6,7 @@
 <title>AdVira — Видеостудия</title>
 <link rel="stylesheet" href="/static/style.css">
 <link rel="icon" href="data:,">
-</head>
+<link rel="stylesheet" href="/static/billing.css"></head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 2.8m0 3v.1"/></symbol>
@@ -22,10 +22,11 @@
 <div class="brand"><svg viewBox="0 0 40 32" aria-hidden="true"><path d="M0 30 15 2h8L8 30Zm13 0L26 6l13 24H29L25 21l-5 9Z" fill="#fa5922" stroke="none"/></svg>AdVira</div>
 <span class="divider"></span><span class="title">Видеостудия</span>
 <button id="guide"><svg><use href="#help"/></svg>Как это работает</button>
-</div></header>
+<button id="account">Аккаунт</button></div></header>
 <main>
 <form id="settings">
 <div class="row"><h1>Новый ролик</h1><button type="button" id="reset" title="Вернуть пример"><svg><use href="#undo"/></svg>Сбросить</button></div>
+<button type="button" id="quota"><span id="remaining">3 пробных ролика</span><strong>Тарифы</strong></button>
 <fieldset>
 <legend>Фото товара</legend>
 <input type="file" hidden accept="image/jpeg,image/png,image/webp" id="file">
@@ -40,6 +41,12 @@
 <label>Камера<select id="motion"><option value="auto">По описанию</option><option value="in">Приближение</option><option value="out">Отдаление</option><option value="pan">Панорама</option></select></label>
 <label>Эффект<select id="effect"><option value="auto">По описанию</option><option value="plain">Без эффектов</option><option value="light">Блик</option><option value="dust">Искры</option></select></label>
 </div>
+<details id="extras"><summary>Фон и музыка</summary>
+<label>Фон · PRO<select id="scenery" name="scenery"><option value="none">Исходное фото</option><option value="sand">Песочный</option><option value="night">Сумерки</option><option value="sky">Небо</option></select></label>
+<small>Для генерации фона вокруг товара используйте PNG с прозрачностью. Для обычного фото фон появится по краям.</small>
+<label>Музыка · BUSINESS<select id="music" name="music"><option value="off">Без музыки</option><option value="mix">Создать микс</option><option value="soft">Мягкий бит</option><option value="beat">Ритмичный бит</option></select></label>
+<label><input type="checkbox" name="combo" id="combo" value="true"> Блик и искры · BUSINESS</label>
+</details>
 <fieldset><legend>Формат кадра</legend>
 <div class="choices formats">
 <label><input type="radio" name="ratio" value="9:16"><span><i style="width:9px;height:16px"></i>9:16</span></label>
@@ -65,7 +72,7 @@
 </div>
 <div class="controls"><button id="toggle" aria-label="Воспроизвести"><svg><use href="#play"/></svg></button>
 <time id="position">0:00</time><input aria-label="Позиция в ролике" type="range" id="track" value="0" max="6" step=".01"><time id="total">0:06</time>
-<button aria-label="Во весь экран" id="full"><svg><use href="#expand"/></svg></button>
+<button id="sound" hidden>Звук</button><button aria-label="Во весь экран" id="full"><svg><use href="#expand"/></svg></button>
 </div>
 </section>
 </main>
@@ -73,7 +80,36 @@
 <p>1. Загрузите фото или оставьте пример с сумкой. Расположите товар ближе к центру кадра с запасом по краям.</p>
 <p>2. Опишите одно движение. Попробуйте «отдаление камеры, золотые искры» или «панорама справа налево». Проверьте подсказку под текстом. Ручной выбор имеет приоритет.</p>
 <p>3. Выберите формат и длительность. Нажмите «Создать видео», затем «Скачать MP4». Скачайте ролик до изменения настроек.</p>
-<p>Фото передаётся на сервер для создания ролика. Скачайте результат до изменения настроек. Небольшая модель выбирает движение камеры. Эффекты подбираются по ключевым словам. Фон и предмет остаются частью фотографии. Звука нет.</p>
+<p>Фото передаётся на сервер для создания ролика. Скачайте результат до изменения настроек. Небольшая модель выбирает движение камеры. Эффекты подбираются по ключевым словам. Фон и предмет остаются частью фотографии. Музыку можно включить на тарифе BUSINESS.</p>
 <button id="close">Понятно</button></dialog>
-<script src="/static/app.js"></script>
+<dialog class="sheet" id="accountPanel">
+<div class="row"><h2 id="accountTitle">Аккаунт AdVira</h2><button type="button" class="x" id="exitPanel" aria-label="Закрыть">×</button></div>
+<div id="welcome">
+<p class="subline">Первые 3 ролика бесплатно. Одна успешная обработка фотографии расходует один ролик.</p>
+<form id="authForm" class="plain">
+<label>Ваш телефон<input id="loginPhone" type="tel" autocomplete="tel" placeholder="+993 …" required maxlength="25"></label>
+<label>Пароль аккаунта<input id="loginPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="От 8 символов" required></label>
+<button class="primary" id="submitAuth">Зарегистрироваться</button>
+<button type="button" class="quiet" id="mode">Уже есть аккаунт? Войти</button>
+</form></div>
+<div id="profile" hidden>
+<div class="row"><span id="userPhone"></span><button class="quiet" id="logout">Выйти</button></div>
+<p id="balance"></p>
+<p class="paybox" id="payStatus" hidden></p>
+</div>
+<p id="note" role="status"></p>
+<div class="row" style="margin-top:21px"><h2>Тарифы</h2><span class="subline">На 30 дней</span></div>
+<div id="packages"></div>
+<form id="payment" hidden>
+<div class="paybox"><strong id="amount"></strong><p class="subline">Переведите указанную сумму на номер телефона</p>
+<div class="row"><span id="destination"></span><button type="button" id="copy" class="quiet">Копировать</button></div></div>
+<label>Имя плательщика<input name="name" autocomplete="name" required maxlength="70" minlength="2"></label>
+<label>Номер, с которого перевели деньги<input name="sender" type="tel" maxlength="30" required placeholder="+993 …"></label>
+<label>Фотография или скриншот чека<input name="receipt" required type="file" accept="image/png,image/jpeg,image/webp"></label>
+<small>JPG, PNG или WebP до 8 МБ. Оставьте видимыми сумму, номер получателя и время. Закройте баланс и другие личные данные.</small>
+<small>Имя, телефоны, тариф и фото отправятся администратору для проверки. После решения фото удаляется. Подписка начинается после одобрения. Повторного списания нет.</small>
+<button class="primary" id="sendCheck">Отправить на проверку</button>
+</form>
+</dialog>
+<script src="/static/app.js"></script><script src="/static/billing.js"></script>
 </body></html>

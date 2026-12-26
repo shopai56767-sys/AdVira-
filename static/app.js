@@ -16,12 +16,13 @@ function updatePlan(){
       let res = await fetch('/api/plan',{method:'POST',body:describe()});
       if(!res.ok) throw Error();
       let choice = await res.json();
-      if(current===revision) $('plan').textContent=choice.label;
+      if(current===revision) $('plan').textContent=(choice.effect==="dust" && !["PRO","BUSINESS"].includes(member.tier))?choice.label.replace("Искры","Блик · искры с PRO"):choice.label;
     } catch(e){ if(current===revision) $('plan').textContent='Проверьте подключение к серверу'; }
   },160);
 }
 function display(path, title){
   movie.pause();
+  $("sound").hidden=true;movie.muted=true;
   movie.hidden = !path;
   still.hidden = !!path;
   if(path){
@@ -109,6 +110,8 @@ $('close').onclick=()=>document.querySelector('dialog').close();
 form.onsubmit=async e=>{
   e.preventDefault();
   if(working) return;
+  if(!await permitted())return;
+  if(working)return;
   const data=describe();
   working=true;movie.pause();
   $('error').textContent='';$('busy').hidden=false;
@@ -125,6 +128,9 @@ form.onsubmit=async e=>{
     const url=URL.createObjectURL(await response.blob());
     display(url,'Готовое видео');output=url;
     if(window.innerWidth<=850) $('stage').parentElement.scrollIntoView({behavior:'smooth',block:'center'});
+    if(data.get("music") && data.get("music")!=="off"){
+      $("sound").hidden=false;$("sound").textContent="Звук";
+    }
     play();
   }catch(err){
     $('error').textContent=err instanceof TypeError?'Нет связи с сервером. Подождите минуту и повторите попытку.':err.message;
@@ -132,5 +138,6 @@ form.onsubmit=async e=>{
     working=false;$('busy').hidden=true;
     $('create').querySelector('span').textContent='Создать видео';
     for(const el of form.elements) el.disabled=false;
+    refreshUser();
   }
 };

@@ -4,12 +4,13 @@ import tempfile, os
 
 import threading
 from typing import Annotated, Literal
-from fastapi import FastAPI, Form, HTTPException, UploadFile
+from fastapi import Request, FastAPI, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 from PIL import Image
 from director import plan
+import billing
 from render import read_photo, encode
 
 ROOT = Path(__file__).resolve().parent
@@ -18,6 +19,7 @@ MAX = 12 * 1024 * 1024
 lock = threading.Lock()
 app = FastAPI(title="AdVira Studio",docs_url=None, redoc_url=None, openapi_url=None)
 HOST=os.getenv("RENDER_EXTERNAL_HOSTNAME","localhost")
+app.include_router(billing.router)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 Motion = Literal["auto","in","out","pan"]
 Effect = Literal["auto","plain","light","dust"]
@@ -36,7 +38,8 @@ async def limit(request, call_next):
     response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
-    if request.method == "POST":
+    response.headers["X-Frame-Options"]="DENY"
+    if request.url.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -54,7 +57,10 @@ def analyze(prompt: Annotated[str, Form(max_length=400)]="",
     return plan(prompt, motion, effect)
 
 @app.post("/api/video", response_class=FileResponse)
-def video(photo: UploadFile, prompt: Annotated[str, Form(max_length=400)]="",
+def video(request:Request, photo: UploadFile,
+          scenery: Annotated[Literal["none","sand","night","sky"],Form()]="none",
+          music: Annotated[Literal["off","soft","beat","mix"],Form()]="off",
+          combo: Annotated[bool,Form()]=False, prompt: Annotated[str, Form(max_length=400)]="",
           ratio: Annotated[Ratio, Form()]="4:5", seconds: Annotated[int, Form()]=6,
           motion: Annotated[Motion, Form()]="auto", effect: Annotated[Effect, Form()]="auto"):
     if seconds not in (6,10,15):
@@ -62,19 +68,34 @@ def video(photo: UploadFile, prompt: Annotated[str, Form(max_length=400)]="",
     if not lock.acquire(False):
         raise HTTPException(429,"Уже создаётся другой ролик. Попробуйте чуть позже.")
     try:
+        uid,u,rev=billing.current(request)
+        info=billing.view(u)
+        billing.check(info["left"]>0,"Выберите подписку для следующего ролика.",402)
+        tier=info["tier"]
+        pro=tier in ("PRO","BUSINESS")
+        business=tier=="BUSINESS"
+        billing.check(business or (music=="off" and not combo),"Музыка и двойной эффект доступны в BUSINESS.",403)
+        billing.check(pro or (scenery=="none" and effect!="dust"),"Фон и искры доступны с PRO.",403)
+        settings=plan(prompt,motion,effect)
+        if settings['effect']=='dust' and not pro: settings['effect']='light'
+        settings.update(scenery=scenery,hd=pro,music=music,combo=combo)
         raw = photo.file.read(MAX+1)
         if len(raw)>MAX:
             raise HTTPException(413,"Максимальный размер фото 12 МБ.")
         try:
-            image = read_photo(raw)
+            image = read_photo(raw,alpha=scenery!='none')
         except (OSError,ValueError,SyntaxError,Image.DecompressionBombError) as error:
             raise HTTPException(400,"Проверьте фото. Нужен JPEG, PNG или WebP от 48 пикселей до 20 Мп.") from error
         temp = tempfile.TemporaryDirectory(prefix="advira-")
         path = Path(temp.name)/"AdVira.mp4"
         try:
-            encode(image, plan(prompt,motion,effect), ratio, seconds, path)
+            encode(image, settings, ratio, seconds, path)
+            billing.consume(uid,u,rev)
             return FileResponse(path,filename=path.name,media_type="video/mp4",
                                 background=BackgroundTask(temp.cleanup))
+        except HTTPException:
+            temp.cleanup()
+            raise
         except Exception as error:
             temp.cleanup()
             raise HTTPException(500,"Ошибка кодирования. Проверьте установку FFmpeg с libx264.") from error
