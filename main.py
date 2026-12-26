@@ -81,3 +81,7 @@ def video(photo: UploadFile, prompt: Annotated[str, Form(max_length=400)]="",
     finally:
         lock.release()
 
+from store import probe
+@app.on_event('startup')
+def check_services():
+    probe()
